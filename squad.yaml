@@ -1,0 +1,13 @@
+name: lexagent-squad
+version: 1.0.0
+description: 4-agent squad that automates petitions, contracts, legal research and deadline tracking for solo lawyers in Brazil
+author: 48cork
+aios:
+  minVersion: 1.0.0
+  type: squad
+components:
+  agents:
+    - petition-agent
+    - contract-agent
+    - research-agent
+    - deadline-agent
