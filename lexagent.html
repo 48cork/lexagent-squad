@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexAgent — Sistema Jurídico Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #1a2e45;
+    --navy-light: #243b55;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-pale: #f5e6c0;
+    --cream: #faf7f2;
+    --cream-dark: #f0ebe0;
+    --text: #1a1a1a;
+    --text-mid: #4a4a4a;
+    --text-light: #7a7a7a;
+    --border: #d4c8b0;
+    --success: #2d6a4f;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--navy);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-mark {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text span {
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+  }
+
+  .header-badge {
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+    border-left: 1px solid var(--navy-light);
+    padding-left: 20px;
+  }
+
+  /* Main layout */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 40px;
+  }
+
+  /* Agent tabs */
+  .agents-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .agent-tab {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .agent-tab::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  .agent-tab:hover::before,
+  .agent-tab.active::before {
+    transform: scaleX(1);
+  }
+
+  .agent-tab.active {
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+
+  .agent-tab.active .agent-icon,
+  .agent-tab.active .agent-name,
+  .agent-tab.active .agent-desc {
+    color: var(--white);
+  }
+
+  .agent-tab.active .agent-icon {
+    color: var(--gold);
+  }
+
+  .agent-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .agent-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+
+  .agent-desc {
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.4;
+    font-weight: 300;
+  }
+
+  /* Panel */
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 36px;
+  }
+
+  .form-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--navy);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .form-card .subtitle {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 28px;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--border) 60%, transparent 100%);
+    margin-bottom: 28px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-mid);
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-family: 'Source Serif 4', serif;
+  }
+
+  input[type="text"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  input[type="text"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--gold);
+    background: var(--white);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a4a4a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-generate::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+  }
+
+  .btn-generate:hover::after {
+    transform: scaleX(1);
+  }
+
+  .btn-generate:hover {
+    background: var(--navy-mid);
+  }
+
+  .btn-generate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Result card */
+  .result-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 36px;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .result-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-action {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--text-mid);
+    font-family: 'Source Serif 4', serif;
+    transition: all 0.15s;
+  }
+
+  .btn-action:hover {
+    border-color: var(--gold);
+    color: var(--navy);
+  }
+
+  .result-content {
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: 'Source Serif 4', serif;
+    font-weight: 300;
+  }
+
+  .result-placeholder {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-light);
+    text-align: center;
+    gap: 16px;
+  }
+
+  .result-placeholder .placeholder-icon {
+    font-size: 48px;
+    opacity: 0.3;
+  }
+
+  .result-placeholder p {
+    font-size: 14px;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 20px;
+  }
+
+  .loading-scales {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+  }
+
+  .loading-bar {
+    width: 4px;
+    background: var(--gold);
+    border-radius: 2px;
+    animation: scale-bar 1.2s ease-in-out infinite;
+  }
+
+  .loading-bar:nth-child(1) { height: 20px; animation-delay: 0s; }
+  .loading-bar:nth-child(2) { height: 32px; animation-delay: 0.15s; }
+  .loading-bar:nth-child(3) { height: 24px; animation-delay: 0.3s; }
+  .loading-bar:nth-child(4) { height: 36px; animation-delay: 0.45s; }
+  .loading-bar:nth-child(5) { height: 20px; animation-delay: 0.6s; }
+
+  @keyframes scale-bar {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  .loading p {
+    font-size: 13px;
+    color: var(--text-light);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Agent panels */
+  .agent-panel { display: none; }
+  .agent-panel.active { display: contents; }
+
+  /* API Key section */
+  .api-section {
+    background: var(--navy);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .api-section label {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    margin: 0;
+  }
+
+  .api-section input {
+    flex: 1;
+    max-width: 400px;
+    background: var(--navy-mid);
+    border-color: var(--navy-light);
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+
+  .api-section input::placeholder { color: #556; }
+  .api-section input:focus { border-color: var(--gold); background: var(--navy-light); }
+
+  .api-status {
+    font-size: 11px;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  .api-status.connected { color: #5cb85c; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: var(--text-light);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* Animations */
+  .form-card, .result-card {
+    animation: fade-in 0.3s ease;
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    .panel { grid-template-columns: 1fr; }
+    .agents-nav { grid-template-columns: repeat(2, 1fr); }
+    .main { padding: 24px 20px; }
+    .header-inner { padding: 16px 20px; }
+    .header-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">Lex</div>
+      <div class="logo-text">
+        <h1>LexAgent</h1>
+        <span>Sistema Jurídico Inteligente</span>
+      </div>
+    </div>
+    <div class="header-badge">Inteligência Artificial Jurídica · Brasil</div>
+  </div>
+  <div class="api-section">
+    <label>CHAVE API</label>
+    <input type="password" id="apiKey" placeholder="sk-ant-..." />
+    <span class="api-status" id="apiStatus">Insira sua chave para ativar</span>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Agent Navigation -->
+  <nav class="agents-nav">
+    <div class="agent-tab active" onclick="switchAgent('petition')">
+      <span class="agent-icon">⚖️</span>
+      <div class="agent-name">Petição</div>
+      <div class="agent-desc">Peças processuais e petições</div>
+    </div>
+    <div class="agent-tab" onclick="switchAgent('contract')">
+      <span class="agent-icon">📋</span>
+      <div class="agent-name">Contrato</div>
+      <div class="agent-desc">Elaboração e revisão</div>
+    </div>
+    <div class="agent-tab" onclick="switchAgent('research')">
+      <span class="agent-icon">🔍</span>
+      <div class="agent-name">Pesquisa</div>
+      <div class="agent-desc">Jurisprudência e legislação</div>
+    </div>
+    <div class="agent-tab" onclick="switchAgent('deadline')">
+      <span class="agent-icon">⏰</span>
+      <div class="agent-name">Prazos</div>
+      <div class="agent-desc">Controle e alertas</div>
+    </div>
+  </nav>
+
+  <!-- Petition Panel -->
+  <div class="panel agent-panel active" id="panel-petition">
+    <div class="form-card">
+      <h2>Agente de Petições</h2>
+      <p class="subtitle">Redação de peças processuais conforme o CPC e legislação brasileira</p>
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label>Tipo de Peça</label>
+        <select id="p-tipo">
+          <option value="">Selecione...</option>
+          <option>Petição Inicial</option>
+          <option>Contestação</option>
+          <option>Recurso de Apelação</option>
+          <option>Agravo de Instrumento</option>
+          <option>Embargos de Declaração</option>
+          <option>Mandado de Segurança</option>
+          <option>Habeas Corpus</option>
+          <option>Reclamação Trabalhista</option>
+          <option>Defesa Trabalhista</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Juízo / Tribunal</label>
+        <input type="text" id="p-juizo" placeholder="Ex: 3ª Vara Cível de Campina Grande/PB" />
+      </div>
+
+      <div class="form-group">
+        <label>Partes</label>
+        <input type="text" id="p-partes" placeholder="Ex: João Silva (autor) x Empresa XYZ (réu)" />
+      </div>
+
+      <div class="form-group">
+        <label>Fatos Relevantes</label>
+        <textarea id="p-fatos" placeholder="Descreva os fatos do caso de forma objetiva..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Pedidos</label>
+        <textarea id="p-pedidos" placeholder="O que está sendo requerido..." style="min-height:80px;"></textarea>
+      </div>
+
+      <button class="btn-generate" onclick="generate('petition')">⚖️ Gerar Petição</button>
+    </div>
+    <div class="result-card" id="result-petition">
+      <div class="result-placeholder">
+        <div class="placeholder-icon">⚖️</div>
+        <p>A peça processual será<br>exibida aqui após a geração</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contract Panel -->
+  <div class="panel agent-panel" id="panel-contract">
+    <div class="form-card">
+      <h2>Agente de Contratos</h2>
+      <p class="subtitle">Elaboração de contratos conforme o Código Civil e legislação específica</p>
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label>Tipo de Contrato</label>
+        <select id="c-tipo">
+          <option value="">Selecione...</option>
+          <option>Prestação de Serviços</option>
+          <option>Compra e Venda</option>
+          <option>Locação de Imóvel</option>
+          <option>Contrato de Trabalho</option>
+          <option>Parceria Comercial</option>
+          <option>NDA / Confidencialidade</option>
+          <option>Empreitada</option>
+          <option>Comodato</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Partes Contratantes</label>
+        <input type="text" id="c-partes" placeholder="Ex: Contratante: João Silva / Contratado: Maria Souza" />
+      </div>
+
+      <div class="form-group">
+        <label>Objeto do Contrato</label>
+        <textarea id="c-objeto" placeholder="Descreva o objeto do contrato..." style="min-height:80px;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Valor e Prazo</label>
+        <input type="text" id="c-valor" placeholder="Ex: R$ 5.000,00 / 12 meses" />
+      </div>
+
+      <div class="form-group">
+        <label>Cláusulas Especiais</label>
+        <textarea id="c-clausulas" placeholder="Cláusulas específicas que devem constar..." style="min-height:80px;"></textarea>
+      </div>
+
+      <button class="btn-generate" onclick="generate('contract')">📋 Gerar Contrato</button>
+    </div>
+    <div class="result-card" id="result-contract">
+      <div class="result-placeholder">
+        <div class="placeholder-icon">📋</div>
+        <p>O contrato será<br>exibido aqui após a geração</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Research Panel -->
+  <div class="panel agent-panel" id="panel-research">
+    <div class="form-card">
+      <h2>Agente de Pesquisa</h2>
+      <p class="subtitle">Jurisprudência do STF, STJ, TST e TJs · Legislação aplicável</p>
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label>Questão Jurídica</label>
+        <textarea id="r-questao" placeholder="Descreva a questão jurídica a ser pesquisada..." style="min-height:100px;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Área do Direito</label>
+        <select id="r-area">
+          <option value="">Selecione...</option>
+          <option>Direito Civil</option>
+          <option>Direito Trabalhista</option>
+          <option>Direito Penal</option>
+          <option>Direito Administrativo</option>
+          <option>Direito Tributário</option>
+          <option>Direito do Consumidor</option>
+          <option>Direito de Família</option>
+          <option>Direito Empresarial</option>
+          <option>Direito Previdenciário</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Tribunal de Interesse</label>
+        <select id="r-tribunal">
+          <option value="">Todos os tribunais</option>
+          <option>STF</option>
+          <option>STJ</option>
+          <option>TST</option>
+          <option>TRT</option>
+          <option>TJ Estadual</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Contexto Adicional</label>
+        <textarea id="r-contexto" placeholder="Fatos relevantes do caso, se houver..." style="min-height:80px;"></textarea>
+      </div>
+
+      <button class="btn-generate" onclick="generate('research')">🔍 Pesquisar</button>
+    </div>
+    <div class="result-card" id="result-research">
+      <div class="result-placeholder">
+        <div class="placeholder-icon">🔍</div>
+        <p>Os resultados da pesquisa<br>serão exibidos aqui</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deadline Panel -->
+  <div class="panel agent-panel" id="panel-deadline">
+    <div class="form-card">
+      <h2>Agente de Prazos</h2>
+      <p class="subtitle">Controle e cálculo de prazos processuais conforme o CPC</p>
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label>Processo / Caso</label>
+        <input type="text" id="d-processo" placeholder="Ex: Ação de Cobrança — Nº 0001234-56.2025" />
+      </div>
+
+      <div class="form-group">
+        <label>Fase Processual Atual</label>
+        <select id="d-fase">
+          <option value="">Selecione...</option>
+          <option>Citação realizada</option>
+          <option>Contestação apresentada</option>
+          <option>Sentença proferida</option>
+          <option>Acórdão publicado</option>
+          <option>Intimação recebida</option>
+          <option>Outro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Data do Evento</label>
+        <input type="text" id="d-data" placeholder="Ex: 20/02/2026" />
+      </div>
+
+      <div class="form-group">
+        <label>Tipo de Prazo</label>
+        <select id="d-tipo">
+          <option value="">Selecione...</option>
+          <option>Prazo para contestar (15 dias)</option>
+          <option>Prazo para apelar (15 dias)</option>
+          <option>Prazo para embargar (5 dias)</option>
+          <option>Prazo para agravar (15 dias)</option>
+          <option>Prescrição / Decadência</option>
+          <option>Outro prazo</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Observações</label>
+        <textarea id="d-obs" placeholder="Suspensões, feriados locais, ou outras informações relevantes..." style="min-height:80px;"></textarea>
+      </div>
+
+      <button class="btn-generate" onclick="generate('deadline')">⏰ Calcular Prazo</button>
+    </div>
+    <div class="result-card" id="result-deadline">
+      <div class="result-placeholder">
+        <div class="placeholder-icon">⏰</div>
+        <p>O cálculo de prazos<br>será exibido aqui</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  LexAgent · Sistema Jurídico Inteligente · Desenvolvido para advogados brasileiros
+</footer>
+
+<script>
+  const agents = ['petition', 'contract', 'research', 'deadline'];
+
+  function switchAgent(name) {
+    agents.forEach(a => {
+      document.querySelectorAll('.agent-tab')[agents.indexOf(a)].classList.remove('active');
+      document.getElementById(`panel-${a}`).classList.remove('active');
+    });
+    const idx = agents.indexOf(name);
+    document.querySelectorAll('.agent-tab')[idx].classList.add('active');
+    document.getElementById(`panel-${name}`).classList.add('active');
+  }
+
+  document.getElementById('apiKey').addEventListener('input', function() {
+    const status = document.getElementById('apiStatus');
+    if (this.value.startsWith('sk-ant-') && this.value.length > 20) {
+      status.textContent = '✓ Chave configurada';
+      status.className = 'api-status connected';
+    } else if (this.value.length > 0) {
+      status.textContent = 'Chave inválida';
+      status.className = 'api-status';
+    } else {
+      status.textContent = 'Insira sua chave para ativar';
+      status.className = 'api-status';
+    }
+  });
+
+  function buildPrompt(type) {
+    if (type === 'petition') {
+      return `Você é um especialista em direito processual brasileiro. Redija uma peça processual completa e profissional com base nos dados abaixo.
+
+Tipo de Peça: ${document.getElementById('p-tipo').value}
+Juízo/Tribunal: ${document.getElementById('p-juizo').value}
+Partes: ${document.getElementById('p-partes').value}
+Fatos: ${document.getElementById('p-fatos').value}
+Pedidos: ${document.getElementById('p-pedidos').value}
+
+Redija a peça completa seguindo as normas do CPC, com estrutura formal adequada, fundamentação jurídica, citações de legislação pertinente e jurisprudência quando aplicável. Use linguagem jurídica formal e precisa.`;
+    }
+    if (type === 'contract') {
+      return `Você é um especialista em contratos conforme o direito brasileiro. Elabore um contrato completo e juridicamente sólido com base nos dados abaixo.
+
+Tipo de Contrato: ${document.getElementById('c-tipo').value}
+Partes: ${document.getElementById('c-partes').value}
+Objeto: ${document.getElementById('c-objeto').value}
+Valor e Prazo: ${document.getElementById('c-valor').value}
+Cláusulas Especiais: ${document.getElementById('c-clausulas').value}
+
+Elabore o contrato completo com todas as cláusulas essenciais: qualificação das partes, objeto, obrigações, valor, prazo, penalidades, rescisão, foro. Inclua cláusulas protetivas para ambas as partes. Use linguagem jurídica precisa conforme o Código Civil brasileiro.`;
+    }
+    if (type === 'research') {
+      return `Você é um especialista em pesquisa jurídica brasileira. Realize uma pesquisa completa sobre a questão abaixo.
+
+Questão Jurídica: ${document.getElementById('r-questao').value}
+Área do Direito: ${document.getElementById('r-area').value}
+Tribunal de Interesse: ${document.getElementById('r-tribunal').value}
+Contexto: ${document.getElementById('r-contexto').value}
+
+Forneça: 1) Legislação aplicável, 2) Jurisprudência favorável (STF/STJ/TST/TJs), 3) Jurisprudência desfavorável, 4) Posição doutrinária dominante, 5) Argumentos mais sólidos recomendados. Seja específico e cite os fundamentos jurídicos relevantes.`;
+    }
+    if (type === 'deadline') {
+      return `Você é um especialista em prazos processuais conforme o CPC brasileiro. Calcule e analise os prazos com base nos dados abaixo.
+
+Processo: ${document.getElementById('d-processo').value}
+Fase Atual: ${document.getElementById('d-fase').value}
+Data do Evento: ${document.getElementById('d-data').value}
+Tipo de Prazo: ${document.getElementById('d-tipo').value}
+Observações: ${document.getElementById('d-obs').value}
+
+Forneça: 1) Data de início do prazo, 2) Contagem em dias úteis conforme CPC, 3) Data final do prazo, 4) Alertas para 1, 3 e 5 dias antes, 5) Observações sobre suspensões legais (recesso forense, feriados nacionais), 6) Consequências do não cumprimento do prazo.`;
+    }
+  }
+
+  async function generate(type) {
+    const apiKey = document.getElementById('apiKey').value;
+    if (!apiKey || !apiKey.startsWith('sk-ant-')) {
+      alert('Por favor, insira uma chave de API válida no campo acima.');
+      return;
+    }
+
+    const prompt = buildPrompt(type);
+    if (!prompt.includes('\n')) return;
+
+    const resultCard = document.getElementById(`result-${type}`);
+    resultCard.innerHTML = `
+      <div class="loading">
+        <div class="loading-scales">
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+          <div class="loading-bar"></div>
+        </div>
+        <p>Processando com inteligência artificial...</p>
+      </div>
+    `;
+
+    const btn = document.querySelector(`#panel-${type} .btn-generate`);
+    btn.disabled = true;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 4000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error.message);
+      }
+
+      const text = data.content[0].text;
+
+      const labels = {
+        petition: 'Petição Gerada',
+        contract: 'Contrato Gerado',
+        research: 'Pesquisa Jurídica',
+        deadline: 'Cálculo de Prazos'
+      };
+
+      resultCard.innerHTML = `
+        <div class="result-header">
+          <h3>${labels[type]}</h3>
+          <div class="result-actions">
+            <button class="btn-action" onclick="copyResult('${type}')">Copiar</button>
+            <button class="btn-action" onclick="downloadResult('${type}')">Baixar .txt</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="result-content" id="content-${type}">${text}</div>
+      `;
+
+    } catch (err) {
+      resultCard.innerHTML = `
+        <div class="result-placeholder">
+          <div class="placeholder-icon">⚠️</div>
+          <p>Erro: ${err.message}</p>
+        </div>
+      `;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function copyResult(type) {
+    const content = document.getElementById(`content-${type}`);
+    if (content) {
+      navigator.clipboard.writeText(content.innerText);
+      alert('Texto copiado para a área de transferência.');
+    }
+  }
+
+  function downloadResult(type) {
+    const content = document.getElementById(`content-${type}`);
+    if (!content) return;
+    const blob = new Blob([content.innerText], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `lexagent-${type}-${Date.now()}.txt`;
+    a.click();
+  }
+</script>
+
+</body>
+</html>
